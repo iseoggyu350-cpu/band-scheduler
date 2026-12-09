@@ -18,10 +18,6 @@
   const SESSION_KEY = 'band_scheduler_session_v3';
   const UI_PREFIX = 'band_scheduler_ui_v3_';
   const ADMIN_CODE_KEY = 'band_scheduler_admin_v3';
-  // 예전 GitHub 동기화 버전에서 이 기기에 저장해 둔 토큰. 더 이상 쓰지 않으므로 지웁니다.
-  const OBSOLETE_KEYS = ['band_rehearsal_github_v1'];
-  // 이전 빌드가 기기(localStorage)에 남긴 선택 기록
-  const OBSOLETE_DEVICE_PREFIX = 'band_scheduler_';
 
   const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   const DEFAULT_WEEK_COUNT = 4;
@@ -212,8 +208,6 @@
   // 시간 칸 키: "2026-11-23T19" = 2026년 11월 23일 19:00~20:00
   // ===========================================================================
   const SLOT_RE = /^(\d{4}-\d{2}-\d{2})T(\d{1,2})$/;
-  // 아주 예전 버전(한 주만 있던 시절)의 "요일-시간" 형식. 예: "5-14" = 토요일 14시
-  const LEGACY_SLOT_RE = /^([0-6])-(\d{1,2})$/;
 
   function makeSlotKey(dateStr, h) {
     return `${dateStr}T${h}`;
@@ -224,22 +218,14 @@
     return m ? { date: m[1], hour: Number(m[2]) } : null;
   }
 
-  function normalizeSlots(slots, startDate) {
+  function normalizeSlots(slots) {
     if (!Array.isArray(slots)) return [];
     const out = new Set();
     slots.forEach(s => {
-      const str = String(s);
-      let m = SLOT_RE.exec(str);
-      if (m) {
-        const h = Number(m[2]);
-        if (h >= 0 && h < 24 && isValidDateStr(m[1])) out.add(makeSlotKey(m[1], h));
-        return;
-      }
-      m = LEGACY_SLOT_RE.exec(str);
-      if (m && startDate) {
-        const h = Number(m[2]);
-        if (h >= 0 && h < 24) out.add(makeSlotKey(addDaysStr(startDate, Number(m[1])), h));
-      }
+      const m = SLOT_RE.exec(String(s));
+      if (!m) return;
+      const h = Number(m[2]);
+      if (h >= 0 && h < 24 && isValidDateStr(m[1])) out.add(makeSlotKey(m[1], h));
     });
     return Array.from(out);
   }
@@ -374,7 +360,7 @@
       colorIdx: Math.abs(Number(r.color_idx) || 0) % MEMBER_COLORS.length,
       sortOrder: Number(r.sort_order) || 0,
       createdAt: r.created_at || '',
-      slots: normalizeSlots(r.slots, null)
+      slots: normalizeSlots(r.slots)
     };
   }
 
@@ -3455,32 +3441,12 @@
     return m && isUuid(m[1]) ? m[1].toLowerCase() : null;
   }
 
-  function cleanupObsolete() {
-    OBSOLETE_KEYS.forEach(k => removeKey(localStorage, k));
-    // 이전 빌드는 고른 팀·이름을 기기에 계속 저장했어요. 이제는 탭(방문)마다 따로라서 지웁니다.
-    try {
-      Object.keys(localStorage)
-        .filter(k => k.indexOf(OBSOLETE_DEVICE_PREFIX) === 0)
-        .forEach(k => removeKey(localStorage, k));
-    } catch (e) {}
-    const hash = window.location.hash || '';
-    if (/[#&](gh|team)=/.test(hash)) {
-      // 예전 버전 초대 링크(토큰 포함)는 주소창에서 바로 지웁니다.
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (e) {}
-      return true;
-    }
-    return false;
-  }
-
   function showSetupScreen(message) {
     if (message) $('setupScreenMessage').textContent = message;
     $('setupScreen').classList.remove('hidden');
   }
 
   async function boot() {
-    const fromOldLink = cleanupObsolete();
     bindEvents();
 
     if (!SUPABASE_URL || !SUPABASE_KEY || !LOGIN_EMAIL_DOMAIN) {
@@ -3498,10 +3464,6 @@
     sb.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') setTimeout(handleSignedOut, 0);
     });
-
-    if (fromOldLink) {
-      setTimeout(() => showToast('예전 초대 링크예요. 이제는 로그인하고 밴드부와 팀을 골라서 들어오면 돼요.'), 300);
-    }
 
     // 팀 링크로 들어와도 주소창에는 팀 주소를 남기지 않아요. (주소를 복사해 보내면 누구든 첫 페이지부터)
     pendingTeamId = parseHashTeamId();
