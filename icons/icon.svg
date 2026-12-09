@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#4f46e5"/>
+  <!-- calendar -->
+  <rect x="120" y="132" width="248" height="232" rx="32" fill="#ffffff"/>
+  <path d="M152 132 h184 a32 32 0 0 1 32 32 v26 h-248 v-26 a32 32 0 0 1 32 -32 z" fill="#c7d2fe"/>
+  <rect x="172" y="112" width="20" height="46" rx="10" fill="#ffffff"/>
+  <rect x="296" y="112" width="20" height="46" rx="10" fill="#ffffff"/>
+  <g fill="#e0e7ff">
+    <rect x="144" y="210" width="56" height="38" rx="9"/>
+    <rect x="216" y="210" width="56" height="38" rx="9"/>
+    <rect x="288" y="210" width="56" height="38" rx="9"/>
+    <rect x="144" y="262" width="56" height="38" rx="9"/>
+    <rect x="288" y="262" width="56" height="38" rx="9"/>
+    <rect x="216" y="314" width="56" height="30" rx="9"/>
+  </g>
+  <g fill="#4f46e5">
+    <rect x="216" y="262" width="56" height="38" rx="9"/>
+    <rect x="144" y="314" width="56" height="30" rx="9"/>
+  </g>
+  <!-- music note badge -->
+  <circle cx="352" cy="352" r="66" fill="#f59e0b" stroke="#4f46e5" stroke-width="12"/>
+  <g fill="#ffffff">
+    <ellipse cx="338" cy="380" rx="20" ry="15" transform="rotate(-22 338 380)"/>
+    <rect x="348" y="314" width="10" height="68" rx="4"/>
+    <path d="M353 314 q30 8 32 38 q-10 -16 -32 -18 z"/>
+  </g>
+</svg>
